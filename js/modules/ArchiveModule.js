@@ -1,5 +1,6 @@
 // js/modules/ArchiveModule.js
 import { eventBus } from '../core/EventBus.js';
+import { store } from '../core/Store.js';
 import { archivesData } from '../data/archivesData.js';
 
 export class ArchiveModule {
@@ -13,6 +14,7 @@ export class ArchiveModule {
     if (!this.container) return;
     this.render();
     this.bindEvents();
+    eventBus.on('ui:closeModal', () => this.closeDetailModal());
   }
 
   render() {
@@ -27,12 +29,12 @@ export class ArchiveModule {
         <!-- 篩選與搜尋列 -->
         <div class="archive-filter-bar">
           <div class="filter-categories" id="archive-category-buttons">
-            <button class="btn-filter filter-active" data-category="all">全部史料 (${archivesData.length})</button>
-            <button class="btn-filter" data-category="memorial">清廷奏摺</button>
-            <button class="btn-filter" data-category="foreign_account">外商與法軍記錄</button>
-            <button class="btn-filter" data-category="relic">戰場文物與遺構</button>
-            <button class="btn-filter" data-category="folklore">民間歌謠與口述</button>
-            <button class="btn-filter" data-category="indigenous">在地原住民族群</button>
+            <button type="button" class="btn-filter filter-active" data-category="all">全部史料 (${archivesData.length})</button>
+            <button type="button" class="btn-filter" data-category="memorial">清廷奏摺</button>
+            <button type="button" class="btn-filter" data-category="foreign_account">外商與法軍記錄</button>
+            <button type="button" class="btn-filter" data-category="relic">戰場文物與遺構</button>
+            <button type="button" class="btn-filter" data-category="folklore">民間歌謠與口述</button>
+            <button type="button" class="btn-filter" data-category="indigenous">在地原住民族群</button>
           </div>
 
           <div class="search-box">
@@ -46,15 +48,15 @@ export class ArchiveModule {
         </div>
 
         <!-- 史料詳情研讀彈窗 (Modal) -->
-        <div class="modal-overlay" id="archive-detail-modal" aria-hidden="true">
-          <div class="modal-card archive-detail-card">
+        <div class="modal-overlay" id="archive-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-archive-title" aria-hidden="true">
+          <div class="modal-card archive-detail-card" tabindex="-1">
             <div class="modal-header">
               <span class="modal-badge" id="modal-archive-badge">史料研讀</span>
               <h3 class="modal-title" id="modal-archive-title">史料標題</h3>
-              <button class="btn-modal-close" id="btn-close-archive-modal">✕</button>
+              <button type="button" class="btn-modal-close" id="btn-close-archive-modal" aria-label="關閉史料研讀">✕</button>
             </div>
             <div class="modal-body">
-              <div class="modal-archive-img-box" id="modal-archive-img-box">
+              <div class="modal-archive-img-box" id="modal-archive-img-box" role="button" tabindex="0" aria-label="放大查看史料配圖">
                 <img src="" alt="文獻配圖" id="modal-archive-img" class="modal-archive-img">
               </div>
 
@@ -77,7 +79,7 @@ export class ArchiveModule {
               <div class="archive-tags-row" id="modal-archive-tags"></div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-primary" id="btn-done-archive-modal">關閉研讀</button>
+              <button type="button" class="btn btn-primary" id="btn-done-archive-modal">關閉研讀</button>
             </div>
           </div>
         </div>
@@ -113,7 +115,7 @@ export class ArchiveModule {
     }
 
     grid.innerHTML = filtered.map(item => `
-      <div class="archive-card" data-archive-id="${item.id}">
+      <div class="archive-card" data-archive-id="${item.id}" role="button" tabindex="0" aria-label="研讀 ${item.title}">
         <div class="archive-thumb-box">
           <img src="${item.imagePath || 'assets/images/hero_keelung_1884.jpg'}" alt="${item.title}" class="archive-thumb-img" loading="lazy">
         </div>
@@ -171,6 +173,13 @@ export class ArchiveModule {
           this.openDetailModal(id);
         }
       });
+      grid.addEventListener('keydown', (e) => {
+        const card = e.target.closest('.archive-card');
+        if (card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          this.openDetailModal(card.getAttribute('data-archive-id'));
+        }
+      });
     }
 
     // 彈窗關閉按鈕
@@ -183,6 +192,9 @@ export class ArchiveModule {
   openDetailModal(archiveId) {
     const item = archivesData.find(a => a.id === archiveId);
     if (!item) return;
+
+    this.lastTrigger = document.activeElement;
+    store.unlockArchive(archiveId);
 
     eventBus.emit('audio:playSfx', 'parchment');
 
@@ -205,12 +217,15 @@ export class ArchiveModule {
     const modal = document.getElementById('archive-detail-modal');
     modal.classList.add('modal-active');
     modal.setAttribute('aria-hidden', 'false');
+    document.getElementById('btn-close-archive-modal')?.focus();
   }
 
   closeDetailModal() {
     const modal = document.getElementById('archive-detail-modal');
     modal.classList.remove('modal-active');
     modal.setAttribute('aria-hidden', 'true');
+    this.lastTrigger?.focus?.();
+    this.lastTrigger = null;
   }
 }
 

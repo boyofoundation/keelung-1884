@@ -29,7 +29,7 @@ export class FactionModule {
           <div class="faction-card faction-qing" data-faction="qing">
             <div class="faction-card-header">
               <span class="faction-badge badge-qing">清廷守軍・在地義勇</span>
-              <div class="faction-portrait-box">
+              <div class="faction-portrait-box" role="button" tabindex="0" aria-label="放大查看 ${charactersData.qing.name} 肖像">
                 <img src="${charactersData.qing.imagePath}" alt="${charactersData.qing.name}" class="faction-portrait-img">
               </div>
               <h3 class="character-name">${charactersData.qing.name}</h3>
@@ -62,7 +62,7 @@ export class FactionModule {
               </div>
             </div>
 
-            <button class="btn btn-primary btn-select-faction" data-select="qing">
+            <button type="button" class="btn btn-primary btn-select-faction" data-select="qing">
               以林大勇視角啟程 ➔
             </button>
           </div>
@@ -71,7 +71,7 @@ export class FactionModule {
           <div class="faction-card faction-france" data-faction="france">
             <div class="faction-card-header">
               <span class="faction-badge badge-france">法蘭西・遠東遠征軍</span>
-              <div class="faction-portrait-box">
+              <div class="faction-portrait-box" role="button" tabindex="0" aria-label="放大查看 ${charactersData.france.name} 肖像">
                 <img src="${charactersData.france.imagePath}" alt="${charactersData.france.name}" class="faction-portrait-img">
               </div>
               <h3 class="character-name">${charactersData.france.name}</h3>
@@ -104,7 +104,7 @@ export class FactionModule {
               </div>
             </div>
 
-            <button class="btn btn-primary btn-select-faction btn-france" data-select="france">
+            <button type="button" class="btn btn-primary btn-select-faction btn-france" data-select="france">
               以皮埃爾視角啟程 ➔
             </button>
           </div>
@@ -113,7 +113,7 @@ export class FactionModule {
           <div class="faction-card faction-basay" data-faction="basay">
             <div class="faction-card-header">
               <span class="faction-badge badge-basay">台灣在地・社寮巴賽族</span>
-              <div class="faction-portrait-box">
+              <div class="faction-portrait-box" role="button" tabindex="0" aria-label="放大查看 ${charactersData.basay.name} 肖像">
                 <img src="${charactersData.basay.imagePath}" alt="${charactersData.basay.name}" class="faction-portrait-img">
               </div>
               <h3 class="character-name">${charactersData.basay.name}</h3>
@@ -146,7 +146,7 @@ export class FactionModule {
               </div>
             </div>
 
-            <button class="btn btn-primary btn-select-faction btn-basay" data-select="basay">
+            <button type="button" class="btn btn-primary btn-select-faction btn-basay" data-select="basay">
               以潘阿樂視角啟程 ➔
             </button>
           </div>
@@ -175,7 +175,7 @@ export class FactionModule {
 
     // 切換至劇情畫面並開始主線節點
     router.navigate('story');
-    eventBus.emit('node:start', charData.startNodeId);
+    eventBus.emit('node:start', store.getState().currentNodeId || charData.startNodeId);
   }
 }
 

@@ -18,3 +18,9 @@ yarn-error.log*
 
 # Antigravity temporary state (optional)
 .omg/state/session.json
+
+# AI tooling local state
+.omc/
+.omx/
+.serena/
+.claude/settings.local.json

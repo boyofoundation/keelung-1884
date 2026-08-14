@@ -190,6 +190,22 @@
   margin-bottom: 0.5rem;
 }
 
+.score-incomplete {
+  border-color: var(--color-warning);
+}
+
+.certificate-readiness {
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+}
+
+.cert-actions {
+  display: grid;
+  gap: 0.4rem;
+  min-width: min(100%, 22rem);
+}
+
 /* 反思札記樣式 */
 .reflection-prompts-list {
   display: flex;
@@ -457,4 +473,19 @@
   .cert-border-outer {
     border: 4px solid #8c2520 !important;
   }
+}
+
+@media (max-width: 600px) {
+  .assessment-tabs-bar { overflow-x: auto; flex-wrap: nowrap; }
+  .btn-assess-tab { flex: 0 0 auto; padding-inline: 0.8rem; font-size: 0.8rem; }
+  .quiz-info-banner, .reflection-info-banner { align-items: flex-start; flex-direction: column; }
+  .cert-controls-bar { align-items: stretch; }
+  .student-inputs { display: grid; }
+  .student-inputs label { display: grid; gap: 0.25rem; }
+  .student-inputs input, .cert-actions .btn { width: 100%; }
+  .cert-body-grid { grid-template-columns: 1fr; }
+  .cert-main-title { font-size: 1.4rem; }
+  .cert-sub-title { font-size: 1rem; }
+  .cert-footer-row { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .cert-meta-box { text-align: left; }
 }

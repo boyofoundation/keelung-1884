@@ -20,6 +20,7 @@ export class SandtableEngine {
     this.cannonFires = [];
     this.waveOffset = 0;
     this.timeCounter = 0;
+    this.isAnimating = false;
 
     this.initParticles();
     this.bindCanvasEvents();
@@ -79,6 +80,7 @@ export class SandtableEngine {
         const y = (e.clientY - rect.top) * scaleY;
         this.spawnCannonEffect(x, y);
         eventBus.emit('audio:playSfx', 'cannon');
+        eventBus.emit('sandtable:cannonFired');
       }
     });
 
@@ -121,7 +123,10 @@ export class SandtableEngine {
   }
 
   startAnimationLoop() {
+    if (this.isAnimating) return;
+    this.isAnimating = true;
     const loop = () => {
+      if (!this.isAnimating) return;
       this.timeCounter++;
       this.waveOffset += 0.03;
       this.render();
@@ -131,9 +136,15 @@ export class SandtableEngine {
   }
 
   stop() {
+    this.isAnimating = false;
     if (this.animationFrameId) {
       cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
     }
+  }
+
+  start() {
+    this.startAnimationLoop();
   }
 
   render() {

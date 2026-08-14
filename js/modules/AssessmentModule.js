@@ -14,6 +14,7 @@ export class AssessmentModule {
     if (!this.container) return;
     this.render();
     this.bindEvents();
+    this.updateCertificatePreview();
   }
 
   render() {
@@ -117,7 +118,8 @@ export class AssessmentModule {
                 <label>學校/班級：<input type="text" id="input-student-school" value="台灣歷史探索班" placeholder="輸入學校或單位"></label>
               </div>
               <div class="cert-actions">
-                <button class="btn btn-primary" id="btn-print-certificate">
+              <div class="certificate-readiness" id="certificate-readiness" role="status" aria-live="polite"></div>
+              <button type="button" class="btn btn-primary" id="btn-print-certificate">
                   🖨️ 一鍵列印 / 匯出 PDF 學習成果報告
                 </button>
               </div>
@@ -133,7 +135,7 @@ export class AssessmentModule {
                     <h1 class="cert-main-title">1884 西仔反・清法戰爭基隆戰役</h1>
                     <h2 class="cert-sub-title">歷史素養探究與多視角角色扮演研習證明書</h2>
                     <p class="cert-certify-line">茲證明學員 <span class="cert-underline" id="cert-display-name">歷史探究學員</span>（<span id="cert-display-school">台灣歷史探索班</span>）</p>
-                    <p class="cert-desc">已成功完成「清末基隆戰役・西仔反」三重視角（清軍守軍、法軍遠征軍、在地巴賽族住民）之深度歷史情境模擬、軍事沙盤考證、一手文獻研讀及素養思辨評量，表現優異，特頒此證。</p>
+                    <p class="cert-desc" id="cert-description">完成角色視角、沙盤探索與素養評量後，這裡會生成你的真實學習成果摘要。</p>
                   </header>
 
                   <div class="cert-body-grid">
@@ -142,19 +144,19 @@ export class AssessmentModule {
                       <h4 class="cert-col-title">📊 歷史素養實踐指標</h4>
                       <div class="cert-stat-row">
                         <span>歷史考據與契合度：</span>
-                        <b id="cert-val-fidelity">88 分 (優等)</b>
+                        <b id="cert-val-fidelity">尚未開始</b>
                       </div>
                       <div class="cert-stat-row">
                         <span>多角度歷史同理心：</span>
-                        <b id="cert-val-empathy">92 分 (卓越)</b>
+                        <b id="cert-val-empathy">0 分 (待拓展)</b>
                       </div>
                       <div class="cert-stat-row">
                         <span>戰略與局勢洞察力：</span>
-                        <b id="cert-val-strategy">85 分 (優等)</b>
+                        <b id="cert-val-strategy">0 分 (持續累積)</b>
                       </div>
                       <div class="cert-stat-row">
                         <span>戰役知識測驗得分：</span>
-                        <b id="cert-val-quiz">100 / 100 分</b>
+                        <b id="cert-val-quiz">尚未完成</b>
                       </div>
                     </div>
 
@@ -162,12 +164,9 @@ export class AssessmentModule {
                     <div class="cert-col-summary">
                       <h4 class="cert-col-title">🗺️ 戰場歷程與視角紀錄</h4>
                       <p class="cert-text-small">
-                        <b>完成視角體驗：</b><span id="cert-factions-completed">清軍棟軍篇、法軍水兵篇、在地巴賽族篇</span><br>
+                        <b>完成視角體驗：</b><span id="cert-factions-completed">尚未完成角色視角</span><br>
                         <b>關鍵決策里程碑：</b><br>
-                        ・參與二沙灣砲台防禦與大沙灣灘頭擊退<br>
-                        ・見證八斗子煤礦「焦土政策」與滬尾大捷<br>
-                        ・經歷獅球嶺連綿冬雨泥濘戰壕對峙<br>
-                        ・體悟月眉山血戰與暖暖基隆河防線終局
+                        <span id="cert-milestones">完成角色視角後，這裡會列出你留下的決策痕跡。</span>
                       </p>
                     </div>
                   </div>
@@ -176,7 +175,7 @@ export class AssessmentModule {
                   <div class="cert-reflections-section">
                     <h4 class="cert-col-title">✍️ 學員歷史同理反思觀點精選</h4>
                     <div class="cert-reflection-quote" id="cert-display-reflection">
-                      「大國對抗的戰火下，在地百姓與普通士兵往往承受了最深重的苦難。從劉銘傳的戰略取捨、法軍的疫病幻滅，到巴賽族的海洋生存智慧，我們更深刻認識到和平與這片土地的珍貴。」
+                      尚未填寫反思札記。
                     </div>
                   </div>
 
@@ -274,6 +273,15 @@ export class AssessmentModule {
     const btnPrint = document.getElementById('btn-print-certificate');
     if (btnPrint) {
       btnPrint.addEventListener('click', () => {
+        const state = store.getState();
+        const hasStory = (state.completedFactions?.length || 0) > 0;
+        const hasQuiz = (state.assessment.quizResults?.length || 0) === quizData.questions.length;
+        if (!hasStory || !hasQuiz) {
+          const readiness = document.getElementById('certificate-readiness');
+          if (readiness) readiness.textContent = `完成至少 1 個角色視角與 ${quizData.questions.length} 題測驗後，才會產生完整研習報告。`;
+          return;
+        }
+        store.setStudentInfo(nameInput?.value, schoolInput?.value);
         window.print();
       });
     }
@@ -283,6 +291,17 @@ export class AssessmentModule {
     let correctCount = 0;
     const total = quizData.questions.length;
     const results = [];
+
+    const unanswered = quizData.questions.filter(q => this.selectedAnswers[q.id] === undefined);
+    if (unanswered.length > 0) {
+      const banner = document.getElementById('quiz-score-banner');
+      if (banner) {
+        banner.style.display = 'block';
+        banner.innerHTML = `<div class="score-result-card score-incomplete"><h3>還有 ${unanswered.length} 題尚未回答</h3><p>先完成每一題，再查看完整史實解析；這樣你的學習紀錄才會反映真正的判斷。</p></div>`;
+      }
+      document.querySelector(`[data-qid="${unanswered[0].id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     quizData.questions.forEach(q => {
       const selected = this.selectedAnswers[q.id];
@@ -346,17 +365,52 @@ export class AssessmentModule {
     document.getElementById('cert-display-school').textContent = sSchool || '台灣歷史探索班';
 
     const state = store.getState();
-    const quizScore = state.assessment.quizScore || 100;
-    document.getElementById('cert-val-quiz').textContent = `${quizScore} / 100 分`;
+    const hasQuiz = (state.assessment.quizResults?.length || 0) === quizData.questions.length;
+    const quizScore = state.assessment.quizScore;
+    document.getElementById('cert-val-quiz').textContent = hasQuiz ? `${quizScore} / 100 分` : '尚未完成';
 
-    const fidelity = state.stats.historyFidelity || 88;
-    document.getElementById('cert-val-fidelity').textContent = `${fidelity} 分 (${fidelity >= 85 ? '優等' : '良好'})`;
+    const fidelity = state.activeFaction ? state.stats.historyFidelity : null;
+    document.getElementById('cert-val-fidelity').textContent = fidelity === null
+      ? '尚未開始'
+      : `${fidelity} 分 (${fidelity >= 85 ? '優等' : fidelity >= 60 ? '良好' : '待補強'})`;
+
+    const completedFactions = state.completedFactions || [];
+    const empathy = Math.round((completedFactions.length / 3) * 100);
+    const strategy = Math.min(100, (state.decisionHistory?.length || 0) * 12 + (state.fieldActions?.bombardments || 0) * 2);
+    document.getElementById('cert-val-empathy').textContent = `${empathy} 分 (${completedFactions.length >= 3 ? '卓越' : completedFactions.length >= 2 ? '良好' : '待拓展'})`;
+    document.getElementById('cert-val-strategy').textContent = `${strategy} 分 (${strategy >= 70 ? '優等' : '持續累積'})`;
+    document.getElementById('cert-factions-completed').textContent = completedFactions.length
+      ? completedFactions.map(key => ({ qing: '清軍棟軍篇', france: '法軍水兵篇', basay: '在地巴賽族篇' }[key] || key)).join('、')
+      : '尚未完成角色視角';
+
+    const description = document.getElementById('cert-description');
+    if (description) {
+      description.textContent = completedFactions.length === 3
+        ? '你已完成清軍、法軍與在地巴賽族三重視角，並留下沙盤探索與素養評量紀錄。這份報告整理你的歷史判斷與反思。'
+        : `目前完成 ${completedFactions.length} 個角色視角；繼續探索其他立場與沙盤行動，讓成果報告呈現更完整的歷史對照。`;
+    }
+
+    const milestones = document.getElementById('cert-milestones');
+    if (milestones) {
+      milestones.textContent = state.decisionHistory?.length
+        ? `已留下 ${state.decisionHistory.length} 次劇情決策與 ${state.fieldActions?.bombardments || 0} 次沙盤試射紀錄。`
+        : '完成角色視角後，這裡會列出你留下的決策痕跡。';
+    }
+
+    const readiness = document.getElementById('certificate-readiness');
+    if (readiness) {
+      readiness.textContent = hasQuiz && completedFactions.length
+        ? `已具備匯出條件：完成 ${completedFactions.length} 個視角與測驗。`
+        : `匯出前需要完成至少 1 個角色視角與 ${quizData.questions.length} 題測驗。`;
+    }
 
     // 取得反思字句
     const reflections = state.assessment.reflections;
     const refValues = Object.values(reflections).filter(Boolean);
     if (refValues.length > 0) {
       document.getElementById('cert-display-reflection').textContent = `「${refValues[0]}」`;
+    } else {
+      document.getElementById('cert-display-reflection').textContent = '尚未填寫反思札記。';
     }
 
     document.getElementById('cert-display-date').textContent = new Date().toLocaleDateString('zh-TW', {

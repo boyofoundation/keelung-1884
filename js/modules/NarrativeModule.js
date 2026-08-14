@@ -3,6 +3,7 @@ import { eventBus } from '../core/EventBus.js';
 import { store } from '../core/Store.js';
 import { router } from '../core/Router.js';
 import { mapPointsData } from '../data/mapPointsData.js';
+import { phaseMeta } from '../engine/NarrativeEngine.js';
 
 export class NarrativeModule {
   constructor() {
@@ -25,7 +26,7 @@ export class NarrativeModule {
         <!-- 頂部即時角色與數值 HUD -->
         <header class="narrative-hud" id="narrative-hud">
           <div class="hud-character-info">
-            <div class="hud-avatar" id="hud-avatar"></div>
+            <div class="hud-avatar" id="hud-avatar" aria-label="目前角色肖像"></div>
             <div class="hud-meta">
               <h4 id="hud-name">尚未選擇視角</h4>
               <span class="hud-title" id="hud-title">請先選擇視角</span>
@@ -35,47 +36,69 @@ export class NarrativeModule {
           <div class="hud-stats-group" id="hud-stats-group">
             <div class="hud-stat-item">
               <span class="hud-stat-name">士氣/意志</span>
-              <div class="hud-bar-track"><div class="hud-bar-fill" id="bar-morale" style="width: 80%;"></div></div>
+              <div class="hud-bar-track" role="progressbar" aria-label="士氣/意志" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><div class="hud-bar-fill" id="bar-morale" style="width: 80%;"></div></div>
               <span class="hud-stat-val" id="val-morale">80</span>
             </div>
             <div class="hud-stat-item">
               <span class="hud-stat-name">物資/彈藥</span>
-              <div class="hud-bar-track"><div class="hud-bar-fill" id="bar-resources" style="width: 70%;"></div></div>
+              <div class="hud-bar-track" role="progressbar" aria-label="物資/彈藥" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"><div class="hud-bar-fill" id="bar-resources" style="width: 70%;"></div></div>
               <span class="hud-stat-val" id="val-resources">70</span>
             </div>
             <div class="hud-stat-item">
               <span class="hud-stat-name">同袍/民心</span>
-              <div class="hud-bar-track"><div class="hud-bar-fill" id="bar-trust" style="width: 75%;"></div></div>
+              <div class="hud-bar-track" role="progressbar" aria-label="同袍/民心" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><div class="hud-bar-fill" id="bar-trust" style="width: 75%;"></div></div>
               <span class="hud-stat-val" id="val-trust">75</span>
             </div>
             <div class="hud-stat-item">
               <span class="hud-stat-name">史實契合</span>
-              <div class="hud-bar-track"><div class="hud-bar-fill" id="bar-fidelity" style="width: 85%;"></div></div>
+              <div class="hud-bar-track" role="progressbar" aria-label="史實契合" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85"><div class="hud-bar-fill" id="bar-fidelity" style="width: 85%;"></div></div>
               <span class="hud-stat-val" id="val-fidelity">85</span>
             </div>
           </div>
 
           <div class="hud-quick-actions">
-            <button class="btn btn-sm btn-outline" id="btn-switch-faction" title="切換角色視角">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-switch-faction" title="切換角色視角">
               🔄 切換視角
             </button>
-            <button class="btn btn-sm btn-outline" id="btn-view-sandtable" title="在沙盤上查看當前戰場位置">
+            <button type="button" class="btn btn-sm btn-outline" id="btn-view-sandtable" title="在沙盤上查看當前戰場位置">
               🗺️ 查看沙盤
             </button>
           </div>
         </header>
 
+        <section class="campaign-status-strip" aria-label="目前戰役狀態">
+          <div class="campaign-status-copy">
+            <span class="status-eyebrow">目前戰局</span>
+            <strong id="phase-label">尚未進入戰局</strong>
+            <span id="phase-goal">選擇一個視角，讓每個取捨留下可追蹤的結果。</span>
+          </div>
+          <div class="campaign-progress-wrap">
+            <div class="campaign-progress-label">
+              <span>五階段戰役壓力</span>
+              <strong id="phase-progress-value">0 / 5</strong>
+            </div>
+            <div class="campaign-progress-track" aria-hidden="true">
+              <span id="phase-progress-bar" class="campaign-progress-bar" style="width: 0%"></span>
+            </div>
+          </div>
+          <div class="campaign-inventory" id="campaign-inventory">
+            <span class="status-eyebrow">手上資源</span>
+            <span class="inventory-summary">尚未選擇視角</span>
+          </div>
+        </section>
+
         <!-- 劇情核心主視窗 -->
-        <main class="narrative-dialogue-area" id="narrative-dialogue-area">
+        <section class="narrative-dialogue-area" id="narrative-dialogue-area" aria-labelledby="speaker-name">
           <div class="dialogue-top-meta">
             <div class="dialogue-location-tag" id="dialogue-location-tag">
               <span class="loc-icon">📍</span>
               <span class="loc-name" id="loc-name">基隆古戰場</span>
             </div>
+            <div class="choice-status" id="choice-status" role="status" aria-live="polite"></div>
           </div>
 
           <!-- 歷史真實場景插圖 -->
-          <div class="narrative-scene-banner" id="narrative-scene-banner" style="display: none;">
+          <div class="narrative-scene-banner" id="narrative-scene-banner" style="display: none;" role="button" tabindex="0" aria-label="放大查看戰場場景">
             <img src="" alt="戰場實況" id="scene-banner-img" class="scene-banner-img">
             <div class="scene-caption-overlay" id="scene-caption-overlay"></div>
           </div>
@@ -103,11 +126,11 @@ export class NarrativeModule {
           <div class="narrative-choices-container" id="narrative-choices-container">
             <!-- 動態生成決策按鈕 -->
           </div>
-        </main>
+        </section>
 
         <!-- 歷史真相反饋與反思彈窗 (Modal) -->
-        <div class="modal-overlay" id="feedback-modal" aria-hidden="true">
-          <div class="modal-card feedback-card">
+        <div class="modal-overlay" id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title" aria-hidden="true">
+          <div class="modal-card feedback-card" tabindex="-1">
             <div class="modal-header">
               <span class="modal-badge">HISTORICAL PERSPECTIVE</span>
               <h3 class="modal-title" id="feedback-title">歷史鏡頭：你的決策與史實對照</h3>
@@ -123,7 +146,7 @@ export class NarrativeModule {
               </div>
             </div>
             <div class="modal-footer">
-              <button class="btn btn-primary" id="btn-feedback-continue">繼續前進 ➔</button>
+              <button type="button" class="btn btn-primary" id="btn-feedback-continue">繼續前進 ➔</button>
             </div>
           </div>
         </div>
@@ -135,6 +158,8 @@ export class NarrativeModule {
     eventBus.on('narrative:render', (data) => this.renderNode(data));
     eventBus.on('stats:updated', () => this.updateHudStats());
     eventBus.on('narrative:showFeedback', (data) => this.showFeedbackModal(data));
+    eventBus.on('narrative:choiceBlocked', ({ missing }) => this.showChoiceBlocked(missing));
+    eventBus.on('ui:closeModal', () => this.closeFeedbackModal());
 
     // 切換視角按鈕
     const btnSwitch = document.getElementById('btn-switch-faction');
@@ -168,7 +193,7 @@ export class NarrativeModule {
     }
   }
 
-  renderNode({ node, character, stats }) {
+  renderNode({ node, character, stats, outcome, phaseMeta: nodePhaseMeta }) {
     this.currentNode = node;
 
     // 更新 HUD
@@ -182,6 +207,8 @@ export class NarrativeModule {
       }
     }
     this.updateHudStats();
+    this.updateCampaignStatus(node.phase, nodePhaseMeta || phaseMeta[node.phase]);
+    this.renderOutcome(outcome);
 
     // 更新據點標籤與場景大圖
     const mapPoint = mapPointsData[node.mapPointId];
@@ -233,12 +260,69 @@ export class NarrativeModule {
       const txt = document.getElementById(`val-${name}`);
       if (bar) bar.style.width = `${Math.min(100, Math.max(0, val))}%`;
       if (txt) txt.textContent = val;
+      const track = bar?.closest('.hud-bar-track');
+      if (track) track.setAttribute('aria-valuenow', String(val));
     };
 
     setStat('morale', stats.morale);
     setStat('resources', stats.resources);
     setStat('trust', stats.trust);
     setStat('fidelity', stats.historyFidelity);
+
+    const statItems = document.querySelectorAll('.hud-stat-item');
+    statItems.forEach(item => {
+      const track = item.querySelector('.hud-bar-track');
+      const value = Number(item.querySelector('.hud-stat-val')?.textContent || 0);
+      item.classList.toggle('stat-critical', value <= 25);
+      item.classList.toggle('stat-healthy', value >= 75);
+      if (track) track.setAttribute('aria-valuenow', String(value));
+    });
+
+    this.updateInventorySummary();
+    if (this.currentNode?.choices) {
+      this.renderChoices(this.currentNode.choices);
+    }
+  }
+
+  updateCampaignStatus(phaseId, phaseInfo = phaseMeta.phase_1) {
+    const phaseNumber = Number(String(phaseId || 'phase_1').replace('phase_', '')) || 1;
+    const label = document.getElementById('phase-label');
+    const goal = document.getElementById('phase-goal');
+    const value = document.getElementById('phase-progress-value');
+    const bar = document.getElementById('phase-progress-bar');
+    if (label) label.textContent = `第 ${phaseNumber} 階段・${phaseInfo?.label || '戰役推進'}`;
+    if (goal) goal.textContent = phaseInfo?.goal || '觀察局勢，讓取捨留下痕跡。';
+    if (value) value.textContent = `${phaseNumber} / 5`;
+    if (bar) bar.style.width = `${Math.min(100, phaseNumber / 5 * 100)}%`;
+    this.updateInventorySummary();
+  }
+
+  updateInventorySummary() {
+    const summary = document.querySelector('.inventory-summary');
+    const state = store.getState();
+    if (!summary || !state.activeFaction) return;
+    const items = state.inventory || [];
+    const explored = state.exploredMapPoints?.length || 0;
+    summary.textContent = `${items.length} 件隨身物資 · 已勘查 ${explored} 個據點`;
+  }
+
+  renderOutcome(outcome) {
+    let panel = document.getElementById('outcome-summary');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'outcome-summary';
+      panel.className = 'outcome-summary';
+      const statusStrip = document.querySelector('.campaign-status-strip');
+      statusStrip?.appendChild(panel);
+    }
+    if (!outcome) {
+      panel.hidden = true;
+      panel.innerHTML = '';
+      return;
+    }
+    panel.hidden = false;
+    panel.dataset.tone = outcome.tone || 'neutral';
+    panel.innerHTML = `<span class="status-eyebrow">本條時間線的結局</span><strong>${outcome.label}</strong><span>${outcome.description}</span>`;
   }
 
   startTypewriter(text) {
@@ -254,6 +338,11 @@ export class NarrativeModule {
     dialogueTextEl.textContent = '';
     btnSkip.style.display = 'inline-block';
     this.isTyping = true;
+
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      this.skipTypewriter();
+      return;
+    }
 
     this.typewriterTimer = setInterval(() => {
       if (this.typewriterIndex < this.fullText.length) {
@@ -286,21 +375,63 @@ export class NarrativeModule {
     container.innerHTML = '';
 
     choices.forEach((choice, index) => {
+      const availability = this.getChoiceAvailability(choice);
       const btn = document.createElement('button');
-      btn.className = 'btn-choice-card';
+      btn.type = 'button';
+      btn.className = `btn-choice-card${availability.available ? '' : ' choice-locked'}`;
+      if (!availability.available) btn.setAttribute('aria-describedby', `choice-requirements-${index}`);
+      const effectSummary = this.formatChoiceEffects(choice.statEffects);
+      const requirementSummary = availability.available
+        ? effectSummary
+        : `需要 ${availability.missing.map(item => `${this.statLabel(item.key)} ${item.minimum}`).join('、')}（目前不足）`;
       btn.innerHTML = `
         <span class="choice-num">抉擇 ${index + 1}</span>
-        <span class="choice-text">${choice.text}</span>
+        <span class="choice-copy">
+          <span class="choice-text">${choice.text}</span>
+          <span class="choice-meta" id="choice-requirements-${index}">${availability.available ? '可執行' : '🔒 '}${requirementSummary}</span>
+        </span>
       `;
       btn.addEventListener('click', () => {
-        if (this.isTyping) {
-          this.skipTypewriter();
+        if (!availability.available) {
+          this.showChoiceBlocked(availability.missing);
           return;
         }
+        // 選項是明確的行動，不再要求玩家先點兩次才能在打字動畫後做決策。
+        if (this.isTyping) this.skipTypewriter();
         eventBus.emit('story:makeChoice', index);
       });
       container.appendChild(btn);
     });
+  }
+
+  getChoiceAvailability(choice) {
+    const stats = store.getState().stats || {};
+    const missing = Object.entries(choice?.requires || {})
+      .filter(([key, minimum]) => (stats[key] ?? 0) < minimum)
+      .map(([key, minimum]) => ({ key, minimum, actual: stats[key] ?? 0 }));
+    return { available: missing.length === 0, missing };
+  }
+
+  statLabel(key) {
+    return { morale: '士氣', resources: '物資', trust: '信任', historyFidelity: '史實契合' }[key] || key;
+  }
+
+  formatChoiceEffects(effects = {}) {
+    const entries = Object.entries(effects).filter(([, value]) => value);
+    if (!entries.length) return '不直接改變數值';
+    return entries.map(([key, value]) => `${this.statLabel(key)} ${value > 0 ? '+' : ''}${value}`).join(' · ');
+  }
+
+  showChoiceBlocked(missing = []) {
+    const feedback = document.getElementById('choice-status');
+    if (!feedback) return;
+    const message = missing.length
+      ? `目前無法執行：${missing.map(item => `${this.statLabel(item.key)}需要 ${item.minimum}（目前 ${item.actual}）`).join('；')}`
+      : '目前無法執行這個選項。';
+    feedback.textContent = `🔒 ${message}`;
+    feedback.classList.add('status-visible', 'status-warning');
+    clearTimeout(this.choiceStatusTimer);
+    this.choiceStatusTimer = setTimeout(() => feedback.classList.remove('status-visible'), 4200);
   }
 
   showFeedbackModal({ choice, onContinue }) {
@@ -339,6 +470,8 @@ export class NarrativeModule {
 
     modal.classList.add('modal-active');
     modal.setAttribute('aria-hidden', 'false');
+    this.activeFeedback = { modal, btnCont, handleContinue: null };
+    btnCont.focus();
 
     const handleContinue = () => {
       // 儲存學生的即時反思文字
@@ -350,10 +483,19 @@ export class NarrativeModule {
       modal.classList.remove('modal-active');
       modal.setAttribute('aria-hidden', 'true');
       btnCont.removeEventListener('click', handleContinue);
+      this.activeFeedback = null;
+      this.updateHudStats();
       if (onContinue) onContinue();
     };
 
+    this.activeFeedback.handleContinue = handleContinue;
+
     btnCont.addEventListener('click', handleContinue);
+  }
+
+  closeFeedbackModal() {
+    if (!this.activeFeedback) return;
+    this.activeFeedback.handleContinue?.();
   }
 }
 

@@ -3,6 +3,8 @@ import { eventBus } from './EventBus.js';
 
 const STORAGE_KEY = 'keelung_1884_game_state_v1';
 
+const factionKeys = ['qing', 'france', 'basay'];
+
 const defaultState = {
   activeFaction: null, // 'qing', 'france', 'basay'
   character: null,     // { id, name, title, avatar, description }
@@ -17,9 +19,21 @@ const defaultState = {
   completedNodes: [],
   decisionHistory: [], // Array of { phase, nodeId, choiceIndex, text, statChanges, timestamp }
   inventory: [],       // Array of items acquired
+  factionProgress: {
+    qing: null,
+    france: null,
+    basay: null
+  },
+  completedFactions: [],
+  outcome: null,
   unlockedArchives: ['doc_overview_1884'],
   unlockedMapPoints: ['er_sha_wan', 'da_sha_wan', 'she_liao_dao'],
+  exploredMapPoints: ['er_sha_wan', 'da_sha_wan', 'she_liao_dao'],
   activeMapPoint: 'er_sha_wan',
+  fieldActions: {
+    bombardments: 0,
+    rainObservations: 0
+  },
   assessment: {
     quizResults: [],   // { questionId, selectedIndex, isCorrect, score }
     quizScore: 0,
@@ -39,6 +53,22 @@ const defaultState = {
   sfxVolume: 0.8
 };
 
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+const mergeState = (base, saved) => {
+  if (Array.isArray(base)) return Array.isArray(saved) ? clone(saved) : clone(base);
+  if (base && typeof base === 'object') {
+    const source = saved && typeof saved === 'object' ? saved : {};
+    return Object.fromEntries(Object.entries(base).map(([key, value]) => [
+      key,
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? mergeState(value, source[key])
+        : source[key] === undefined ? clone(value) : source[key]
+    ]));
+  }
+  return saved === undefined ? base : saved;
+};
+
 class Store {
   constructor() {
     this.state = this.loadState();
@@ -46,9 +76,11 @@ class Store {
 
   loadState() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const storage = globalThis.localStorage;
+      if (!storage) return clone(defaultState);
+      const saved = storage.getItem(STORAGE_KEY);
       if (saved) {
-        return { ...defaultState, ...JSON.parse(saved) };
+        return mergeState(defaultState, JSON.parse(saved));
       }
     } catch (e) {
       console.warn('[Store] LocalStorage load failed, using default state.', e);
@@ -58,7 +90,9 @@ class Store {
 
   saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      const storage = globalThis.localStorage;
+      if (!storage) return;
+      storage.setItem(STORAGE_KEY, JSON.stringify(this.state));
       eventBus.emit('state:saved', this.state);
     } catch (e) {
       console.warn('[Store] LocalStorage save failed.', e);
@@ -66,7 +100,7 @@ class Store {
   }
 
   resetProgress() {
-    this.state = JSON.parse(JSON.stringify(defaultState));
+    this.state = clone(defaultState);
     this.saveState();
     eventBus.emit('state:reset', this.state);
   }
@@ -76,18 +110,71 @@ class Store {
   }
 
   selectFaction(factionKey, characterData) {
+    if (!factionKeys.includes(factionKey) || !characterData) return;
+
+    if (this.state.activeFaction && this.state.currentNodeId) {
+      this.saveFactionProgress(this.state.activeFaction);
+    }
+
+    const savedProgress = this.state.factionProgress?.[factionKey];
     this.state.activeFaction = factionKey;
     this.state.character = characterData;
-    this.state.stats = { ...characterData.initialStats };
-    this.state.currentPhase = 'phase_1';
-    this.state.currentNodeId = characterData.startNodeId;
-    this.state.completedNodes = [];
-    this.state.decisionHistory = [];
-    this.state.inventory = [...(characterData.initialInventory || [])];
+    if (savedProgress) {
+      this.state.stats = { ...savedProgress.stats };
+      this.state.currentPhase = savedProgress.currentPhase || 'phase_1';
+      this.state.currentNodeId = savedProgress.currentNodeId || characterData.startNodeId;
+      this.state.completedNodes = [...(savedProgress.completedNodes || [])];
+      this.state.decisionHistory = [...(savedProgress.decisionHistory || [])];
+      this.state.inventory = [...(savedProgress.inventory || characterData.initialInventory || [])];
+      this.state.activeMapPoint = savedProgress.activeMapPoint || this.state.activeMapPoint;
+      this.state.outcome = savedProgress.outcome || null;
+    } else {
+      this.state.stats = { ...characterData.initialStats };
+      this.state.currentPhase = 'phase_1';
+      this.state.currentNodeId = characterData.startNodeId;
+      this.state.completedNodes = [];
+      this.state.decisionHistory = [];
+      this.state.inventory = [...(characterData.initialInventory || [])];
+      this.state.outcome = null;
+    }
     
     this.saveState();
-    eventBus.emit('faction:changed', { factionKey, characterData });
+    eventBus.emit('faction:changed', { factionKey, characterData, resumed: Boolean(savedProgress) });
     eventBus.emit('stats:updated', this.state.stats);
+  }
+
+  saveFactionProgress(factionKey = this.state.activeFaction) {
+    if (!factionKey || !factionKeys.includes(factionKey) || !this.state.currentNodeId) return;
+    this.state.factionProgress[factionKey] = clone({
+      stats: this.state.stats,
+      currentPhase: this.state.currentPhase,
+      currentNodeId: this.state.currentNodeId,
+      completedNodes: this.state.completedNodes,
+      decisionHistory: this.state.decisionHistory,
+      inventory: this.state.inventory,
+      activeMapPoint: this.state.activeMapPoint,
+      outcome: this.state.outcome
+    });
+  }
+
+  markFactionCompleted(factionKey = this.state.activeFaction) {
+    if (!factionKey || !factionKeys.includes(factionKey)) return;
+    if (!this.state.completedFactions.includes(factionKey)) {
+      this.state.completedFactions.push(factionKey);
+    }
+    this.saveFactionProgress(factionKey);
+    this.saveState();
+    eventBus.emit('faction:completed', {
+      factionKey,
+      completedFactions: [...this.state.completedFactions]
+    });
+  }
+
+  setOutcome(outcome) {
+    this.state.outcome = outcome || null;
+    this.saveFactionProgress();
+    this.saveState();
+    eventBus.emit('outcome:updated', this.state.outcome);
   }
 
   updateStats(statChanges) {
@@ -144,10 +231,32 @@ class Store {
     }
   }
 
+  discoverMapPoint(pointId) {
+    if (!pointId) return;
+    if (!this.state.exploredMapPoints.includes(pointId)) {
+      this.state.exploredMapPoints.push(pointId);
+      this.saveState();
+      eventBus.emit('mappoint:discovered', pointId);
+    }
+    this.unlockMapPoint(pointId);
+  }
+
   setActiveMapPoint(pointId) {
     this.state.activeMapPoint = pointId;
+    this.discoverMapPoint(pointId);
     this.saveState();
     eventBus.emit('mappoint:selected', pointId);
+  }
+
+  recordFieldAction(actionKey, effects = {}) {
+    if (!actionKey) return false;
+    if (this.state.fieldActions[actionKey] !== undefined) {
+      this.state.fieldActions[actionKey] += 1;
+    }
+    this.updateStats(effects);
+    this.saveState();
+    eventBus.emit('field:action', { actionKey, effects });
+    return true;
   }
 
   recordQuizScore(results, totalScore, maxScore) {

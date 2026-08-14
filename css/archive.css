@@ -71,7 +71,7 @@
 /* 檔案卡片網格 */
 .archive-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 1.5rem;
 }
 
@@ -91,6 +91,11 @@
   transform: translateY(-3px);
   box-shadow: var(--shadow-md);
   border-color: var(--color-gold-accent);
+}
+
+.archive-card:focus-visible {
+  outline: 3px solid var(--color-gold-light);
+  outline-offset: 3px;
 }
 
 /* 史料縮圖容器 - 採用 16:9 無裁切 contain 配置 */

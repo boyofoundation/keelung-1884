@@ -94,7 +94,8 @@
   │       ├── ArchiveModule.js    # 歷史檔案館檢索與展演模組
   │       └── AssessmentModule.js # 學生評量與 A4 證書匯出模組
   └── test/
-      └── verify.js               # 資料完整性、3D 引擎與圖片資源自動化驗證腳本
+      ├── verify.js               # 資料完整性、3D 引擎與圖片資源自動化驗證腳本
+      └── gameplay.js              # 分支門檻、結局評估與派系存檔驗證腳本
   ```
 
 ---
@@ -121,7 +122,9 @@ npx serve .
 專案包含資料關聯、3D 引擎模組與圖片資源自動化測試腳本：
 ```bash
 node test/verify.js
+node test/gameplay.js
 ```
+`verify.js` 檢查角色、故事樹、地圖、史料、題庫、3D 引擎與圖片資源；`gameplay.js` 則驗證策略選項的資源門檻、不同結局評估，以及切換派系後的時間線保存。
 測試輸出：
 ```
 --- Starting 1884 Keelung Campaign Data & 3D Visual Assets Integrity Test ---

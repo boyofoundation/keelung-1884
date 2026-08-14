@@ -5,6 +5,7 @@ class Router {
   constructor() {
     this.currentView = 'home';
     this.views = ['home', 'faction', 'story', 'sandtable', 'archive', 'assessment'];
+    this.isReady = false;
   }
 
   init() {
@@ -17,6 +18,14 @@ class Router {
       });
     });
 
+    const syncFromUrl = () => {
+      const route = window.location.hash.replace(/^#/, '') || 'home';
+      this.navigate(this.views.includes(route) ? route : 'home', { updateHash: false });
+    };
+
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+
     // 監聽鍵盤快捷鍵 (例如 Esc 關閉彈窗或返回)
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -24,11 +33,12 @@ class Router {
       }
     });
 
-    // 初始路由
-    this.navigate('home');
+    // 初始路由：允許複製 #archive / #story 等深連結後直接還原畫面。
+    syncFromUrl();
+    this.isReady = true;
   }
 
-  navigate(viewName) {
+  navigate(viewName, { updateHash = true } = {}) {
     if (!this.views.includes(viewName)) {
       console.warn(`[Router] View "${viewName}" not found.`);
       return;
@@ -55,13 +65,28 @@ class Router {
     document.querySelectorAll('[data-route]').forEach(btn => {
       if (btn.getAttribute('data-route') === viewName) {
         btn.classList.add('nav-link-active');
+        btn.setAttribute('aria-current', 'page');
       } else {
         btn.classList.remove('nav-link-active');
+        btn.removeAttribute('aria-current');
       }
     });
 
+    if (updateHash && window.location.hash !== `#${viewName}`) {
+      window.history.pushState({ view: viewName }, '', `#${viewName}`);
+    }
+
     // 滾動至頂部
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+
+    const heading = document.querySelector(`#view-${viewName} h1, #view-${viewName} h2`);
+    if (heading) {
+      if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+      requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+    }
 
     eventBus.emit('router:changed', { from: previousView, to: viewName });
   }

@@ -37,10 +37,10 @@
       </nav>
 
       <div class="header-actions">
-        <button class="btn btn-sm btn-outline" id="btn-audio-toggle" title="切換 Web Audio 即時合成音效與雨聲氛圍">
+        <button type="button" class="btn btn-sm btn-outline" id="btn-audio-toggle" title="切換 Web Audio 即時合成音效與雨聲氛圍" aria-pressed="false">
           🔊 聲音：開
         </button>
-        <button class="btn btn-sm btn-outline" id="btn-reset-game" title="重新開始歷史探索">
+        <button type="button" class="btn btn-sm btn-outline" id="btn-reset-game" title="重新開始歷史探索">
           🔄 重設
         </button>
       </div>
@@ -48,7 +48,7 @@
   </header>
 
   <!-- 主視圖容器 (SPA Main Views) -->
-  <main class="app-main">
+  <main class="app-main" id="main-content">
     
     <!-- 視圖 1: 歷史序幕與首頁介紹 (Home) -->
     <section class="app-view view-active" id="view-home">
@@ -68,21 +68,22 @@
               <li><b>🎓 素養評量與成果證明：</b> 提供多維度歷史同理心反思、戰役挑戰題，一鍵匯出專屬 A4 研習證書。</li>
             </ul>
             <div class="hero-cta-group">
-              <button class="btn btn-primary btn-lg" id="btn-hero-start">
+              <button type="button" class="btn btn-primary btn-lg" id="btn-hero-start">
                 選擇視角・開始歷史角色扮演 ➔
               </button>
-              <button class="btn btn-outline btn-lg" id="btn-hero-sandtable">
+              <button type="button" class="btn btn-outline btn-lg" id="btn-hero-sandtable">
                 🗺️ 探索 1884 基隆古戰場沙盤
               </button>
             </div>
+            <div class="resume-panel" id="resume-game-panel" hidden aria-live="polite"></div>
           </div>
 
           <div class="hero-visual-card">
             <!-- 首頁歷史全景油畫插圖（點擊可放大全螢幕檢視） -->
-            <div class="hero-image-banner-box" id="hero-image-box" title="點擊放大檢視 1884 基隆港海戰全景">
+            <button type="button" class="hero-image-banner-box" id="hero-image-box" title="點擊放大檢視 1884 基隆港海戰全景">
               <img src="assets/images/hero_keelung_1884.jpg" alt="1884 基隆港海戰與大沙灣砲擊歷史全景" class="hero-image-banner">
-              <div class="hero-image-caption">🖼️ 史實考證：1884年8月5日 法軍孤拔艦隊砲擊基隆大沙灣與二沙灣砲台（點擊放大）</div>
-            </div>
+              <span class="hero-image-caption">🖼️ 史實考證：1884年8月5日 法軍孤拔艦隊砲擊基隆大沙灣與二沙灣砲台（點擊放大）</span>
+            </button>
 
             <h3 class="visual-card-title">⚓ 西仔反歷史關鍵節點</h3>
             <div class="visual-timeline-mini">
@@ -140,7 +141,7 @@
   </main>
 
   <!-- 全域史料名畫高清全螢幕檢視器 (Global Image Lightbox) -->
-  <div class="lightbox-modal" id="global-lightbox" aria-hidden="true">
+  <div class="lightbox-modal" id="global-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" aria-hidden="true">
     <div class="lightbox-content">
       <button class="lightbox-close-btn" id="btn-close-lightbox" title="關閉放大檢視">✕</button>
       <img src="" alt="歷史名畫全貌" id="lightbox-img" class="lightbox-img">

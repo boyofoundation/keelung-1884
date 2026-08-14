@@ -30,11 +30,23 @@ class App {
     // 2. 綁定全局 UI 互動事件
     this.bindGlobalEvents();
 
-    // 3. 綁定音訊控制
+    // 3. 綁定首頁續玩提示
+    this.bindResumePrompt();
+
+    // 4. 綁定音訊控制
     this.bindAudioControls();
 
-    // 4. 綁定全局圖片 Lightbox 檢視器
+    // 5. 綁定全局圖片 Lightbox 檢視器
     this.bindLightbox();
+
+    // 深連結或重新整理時，讓已保存的劇情真正回到目前節點。
+    const savedState = store.getState();
+    if (router.getCurrentView() === 'story' && savedState.activeFaction && savedState.currentNodeId) {
+      eventBus.emit('node:start', savedState.currentNodeId);
+    }
+    if (router.getCurrentView() === 'sandtable') {
+      sandtableModule.ensureEngines();
+    }
 
     console.log('[App] All modules ready.');
   }
@@ -44,6 +56,9 @@ class App {
     eventBus.on('router:navigate', (viewName) => {
       router.navigate(viewName);
     });
+
+    eventBus.on('router:changed', () => this.updateResumePrompt());
+    eventBus.on('state:saved', () => this.updateResumePrompt());
 
     // 歷史首頁「開始探索」大按鈕
     const btnStart = document.getElementById('btn-hero-start');
@@ -86,6 +101,45 @@ class App {
     window.addEventListener('keydown', unlockAudio);
   }
 
+  bindResumePrompt() {
+    const panel = document.getElementById('resume-game-panel');
+    if (!panel) return;
+
+    panel.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-resume-game]');
+      if (!button) return;
+      const state = store.getState();
+      if (!state.currentNodeId || !state.activeFaction) return;
+      router.navigate('story');
+      eventBus.emit('node:start', state.currentNodeId);
+    });
+
+    this.updateResumePrompt();
+  }
+
+  updateResumePrompt() {
+    const panel = document.getElementById('resume-game-panel');
+    const state = store.getState();
+    if (!panel || !state.activeFaction || !state.currentNodeId || !state.character) {
+      if (panel) panel.hidden = true;
+      return;
+    }
+
+    const isSummary = state.currentNodeId === 'story_completed';
+    const completedCount = state.completedFactions?.length || 0;
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="resume-panel-copy">
+        <span class="resume-eyebrow">${isSummary ? '上次旅程已抵達終局' : '存檔已保留'}</span>
+        <strong>${state.character.name}・${isSummary ? '戰役總結' : '回到目前戰局'}</strong>
+        <span>已完成 ${completedCount} / 3 個視角 · 目前階段 ${state.currentPhase.replace('phase_', '')}</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" data-resume-game>
+        ${isSummary ? '查看戰役總結' : '繼續這條時間線'} →
+      </button>
+    `;
+  }
+
   bindAudioControls() {
     const btnAudioToggle = document.getElementById('btn-audio-toggle');
     if (btnAudioToggle) {
@@ -94,6 +148,7 @@ class App {
         const isEnabled = audioEngine.toggleMute();
         btnAudioToggle.textContent = isEnabled ? '🔊 聲音：開' : '🔇 聲音：靜音';
         btnAudioToggle.classList.toggle('audio-muted', !isEnabled);
+        btnAudioToggle.setAttribute('aria-pressed', String(!isEnabled));
       });
     }
   }
@@ -106,19 +161,27 @@ class App {
 
     if (!modal || !imgEl) return;
 
-    const openLightbox = (src, caption) => {
+    let lastLightboxTrigger = null;
+
+    const openLightbox = (src, caption, trigger = null) => {
       if (!src) return;
+      lastLightboxTrigger = trigger || document.activeElement;
       imgEl.src = src;
       capEl.textContent = caption || '歷史考證實景插圖';
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
+      btnClose?.focus();
       eventBus.emit('audio:playSfx', 'parchment');
     };
 
     const closeLightbox = () => {
       modal.classList.remove('active');
       modal.setAttribute('aria-hidden', 'true');
+      lastLightboxTrigger?.focus?.();
+      lastLightboxTrigger = null;
     };
+
+    eventBus.on('ui:closeModal', closeLightbox);
 
     if (btnClose) {
       btnClose.addEventListener('click', closeLightbox);
@@ -134,6 +197,13 @@ class App {
       if (e.key === 'Escape' && modal.classList.contains('active')) {
         closeLightbox();
       }
+      if ((e.key === 'Enter' || e.key === ' ') && !modal.classList.contains('active')) {
+        const imageTrigger = e.target.closest?.('.faction-portrait-box, #narrative-scene-banner, #poi-image-box, #modal-archive-img-box');
+        if (imageTrigger) {
+          e.preventDefault();
+          imageTrigger.click();
+        }
+      }
     });
 
     // 委派全局點擊事件給各類圖片容器
@@ -142,7 +212,7 @@ class App {
       const heroBox = e.target.closest('#hero-image-box');
       if (heroBox) {
         const img = heroBox.querySelector('img');
-        if (img) openLightbox(img.src, '【史實考證全景】1884年8月5日 法軍孤拔艦隊砲擊基隆大沙灣與二沙灣砲台');
+        if (img) openLightbox(img.src, '【史實考證全景】1884年8月5日 法軍孤拔艦隊砲擊基隆大沙灣與二沙灣砲台', heroBox);
         return;
       }
 
@@ -152,7 +222,7 @@ class App {
         const img = portraitBox.querySelector('img');
         const card = portraitBox.closest('.faction-card');
         const charName = card ? card.querySelector('.character-name')?.textContent : '';
-        if (img) openLightbox(img.src, `【角色歷史考證肖像】${charName || '歷史人物'}`);
+        if (img) openLightbox(img.src, `【角色歷史考證肖像】${charName || '歷史人物'}`, portraitBox);
         return;
       }
 
@@ -161,7 +231,7 @@ class App {
       if (sceneBanner) {
         const img = sceneBanner.querySelector('img');
         const cap = sceneBanner.querySelector('#scene-caption-overlay')?.textContent;
-        if (img) openLightbox(img.src, cap || '戰場實況全景');
+        if (img) openLightbox(img.src, cap || '戰場實況全景', sceneBanner);
         return;
       }
 
@@ -170,7 +240,7 @@ class App {
       if (poiBox) {
         const img = poiBox.querySelector('img');
         const title = document.getElementById('poi-name')?.textContent;
-        if (img) openLightbox(img.src, `【古戰場據點考證】${title || '基隆古蹟'}`);
+        if (img) openLightbox(img.src, `【古戰場據點考證】${title || '基隆古蹟'}`, poiBox);
         return;
       }
 
@@ -179,7 +249,7 @@ class App {
       if (archiveModalBox) {
         const img = archiveModalBox.querySelector('img');
         const title = document.getElementById('modal-archive-title')?.textContent;
-        if (img) openLightbox(img.src, `【一手史料與戰場文物】${title || '歷史檔案'}`);
+        if (img) openLightbox(img.src, `【一手史料與戰場文物】${title || '歷史檔案'}`, archiveModalBox);
         return;
       }
     });

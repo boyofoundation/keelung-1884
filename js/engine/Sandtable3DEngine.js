@@ -44,6 +44,7 @@ export class Sandtable3DEngine {
     this.cameraLerpSpeed = 0.04;
 
     this.isDisposed = false;
+    this.isPaused = false;
   }
 
   init() {
@@ -721,6 +722,7 @@ export class Sandtable3DEngine {
 
   triggerNavalBombardment() {
     eventBus.emit('audio:playSfx', 'cannon');
+    eventBus.emit('sandtable:cannonFired');
 
     // 法艦砲口火光與砲彈軌跡
     if (this.frenchShips && this.frenchShips.length > 0) {
@@ -884,7 +886,7 @@ export class Sandtable3DEngine {
   }
 
   animate() {
-    if (this.isDisposed) return;
+    if (this.isDisposed || this.isPaused) return;
 
     requestAnimationFrame(() => this.animate());
 
@@ -915,8 +917,19 @@ export class Sandtable3DEngine {
     this.renderer.render(this.scene, this.camera);
   }
 
+  pause() {
+    this.isPaused = true;
+  }
+
+  resume() {
+    if (this.isDisposed || !this.isPaused) return;
+    this.isPaused = false;
+    this.animate();
+  }
+
   dispose() {
     this.isDisposed = true;
+    this.isPaused = true;
     if (this.renderer) {
       this.renderer.dispose();
     }

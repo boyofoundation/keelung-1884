@@ -4,6 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  min-width: 0;
 }
 
 /* 頂部功能工具列：2D/3D 切換與 3D 導覽控制 */
@@ -27,6 +28,8 @@
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-parchment-border);
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .btn-mode-toggle {
@@ -40,6 +43,8 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all var(--transition-fast);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .btn-mode-toggle:hover {
@@ -88,6 +93,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+  min-width: 0;
 }
 
 .timeline-title-wrap {
@@ -115,6 +121,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 0.65rem;
+  min-width: 0;
 }
 
 .btn-phase {
@@ -171,6 +178,11 @@
   grid-template-columns: 1fr 340px;
   gap: 1.25rem;
   align-items: start;
+  min-width: 0;
+}
+
+.sandtable-layout-grid > * {
+  min-width: 0;
 }
 
 .canvas-wrapper {
@@ -182,6 +194,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sandtable-3d-container {
@@ -197,7 +211,10 @@
 
 #sandtable-canvas {
   width: 100%;
-  height: 560px;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 3 / 2;
   display: block;
   background-color: #f4ede2;
 }
@@ -242,6 +259,8 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sidebar-header {
@@ -334,10 +353,68 @@
 
 /* 響應式 */
 @media (max-width: 1024px) {
-  .sandtable-layout-grid {
-    grid-template-columns: 1fr;
-  }
-  .sandtable-3d-container, #sandtable-canvas {
-    height: 440px;
-  }
+  .sandtable-layout-grid { grid-template-columns: minmax(0, 1fr); }
+  .sandtable-3d-container { height: 440px; }
+  #sandtable-canvas { height: auto; }
+}
+
+.poi-quick-list {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  background: #111820;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  font-family: var(--font-sans);
+}
+
+.poi-quick-list-label {
+  flex: 0 0 auto;
+  align-self: center;
+  color: #aebcc3;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.poi-quick-button {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #46545d;
+  background: #202c34;
+  color: #e2e8ec;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.poi-quick-button:hover,
+.poi-quick-button[aria-current="true"] {
+  background: var(--color-qing-vermilion);
+  border-color: var(--color-gold-light);
+  color: #fff;
+}
+
+.sandtable-action-status {
+  min-height: 1.3rem;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 600px) {
+  .sandtable-top-toolbar { padding: 0.65rem; min-width: 0; }
+  .mode-switch-group { width: 100%; overflow: hidden; }
+  .btn-mode-toggle { flex: 1 1 0; width: 50%; padding-inline: 0.45rem; font-size: 0.76rem; line-height: 1.25; }
+  .sandtable-layout-grid { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .canvas-wrapper { width: 100%; }
+  #sandtable-canvas { min-width: 0; width: 100%; }
+  .controls-3d-group { width: 100%; }
+  .controls-3d-group .btn { flex: 1; min-width: 0; padding-inline: 0.4rem; font-size: 0.72rem; }
+  .timeline-title-wrap { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+  .timeline-buttons { grid-template-columns: repeat(5, minmax(132px, 1fr)); overflow-x: auto; }
+  .sandtable-3d-container, #sandtable-canvas { height: 360px; }
+  .canvas-legend { gap: 0.55rem; padding-inline: 0.65rem; font-size: 0.7rem; }
+  .hint-text { width: 100%; margin-left: 0; }
 }

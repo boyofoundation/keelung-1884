@@ -150,6 +150,7 @@ export const storyTreeData = {
       {
         text: '【雨夜散兵游擊】換上草鞋、攜帶砍刀與防潮油紙包火藥，由小徑摸入法軍前哨帳篷發動奇襲！',
         targetNodeId: 'qing_act4_yuemeishan',
+        requires: { resources: 55, morale: 40 },
         statEffects: { morale: +15, resources: +15, trust: +15, historyFidelity: +20 },
         historicalFeedback: '【戰術大獲成功】棟軍發揮山林夜戰優勢，繳獲法軍十餘支葛拉斯步槍與珍貴的奎寧藥品！',
         reflectionPrompt: '在裝備劣勢下，清軍如何將「天候、地形、戰法」轉化為防禦優勢？'
@@ -179,6 +180,7 @@ export const storyTreeData = {
       {
         text: '【捨身掩護同袍】率五名義勇折返山坳，利用竹林地勢死死阻擊法軍先頭部隊，護送傷兵過河！',
         targetNodeId: 'qing_act5_epilogue',
+        requires: { morale: 55, trust: 65 },
         statEffects: { morale: +20, resources: -10, trust: +25, historyFidelity: +25 },
         historicalFeedback: '【義薄雲天】你憑藉地形熟稔與神出鬼沒的槍法擊斃法軍前鋒軍官，全員平安撤過基隆河！林朝棟親自為你斟酒慶功！',
         reflectionPrompt: '在殘酷的戰火中，義勇軍人展現的同袍情誼與鄉土情懷對歷史記憶有何深遠意涵？'
@@ -313,6 +315,7 @@ export const storyTreeData = {
       {
         text: '【配給救命藥品】將最後的奎寧優先發給發高燒的年輕列兵，並下令嚴格煮沸飲水、清掃泥濘營區。',
         targetNodeId: 'france_act4_yuemeishan',
+        requires: { resources: 85, morale: 40 },
         statEffects: { morale: +15, resources: -15, trust: +20, historyFidelity: +25 },
         historicalFeedback: '【人性光輝】你的嚴格衛生防護與同理心救活了全班戰友，士兵們視你如兄長。',
         reflectionPrompt: '在遠征異國的困境中，面對疫病與生存絕境，軍人的榮譽感與對同伴生命的人道關懷該如何平衡？'
@@ -342,6 +345,7 @@ export const storyTreeData = {
       {
         text: '【冒死救助戰友】暫緩衝鋒，將重傷的雅克拖入岩石掩體後包紮止血，再帶隊迂迴包抄清軍火力點。',
         targetNodeId: 'france_act5_epilogue',
+        requires: { morale: 60, trust: 65 },
         statEffects: { morale: +15, resources: -10, trust: +20, historyFidelity: +20 },
         historicalFeedback: '【救人成仁】雅克活了下來，你們在血戰後佔領了山頂，但所有人都望著基隆河對岸沉默不語。',
         reflectionPrompt: '當一場戰爭的勝利只能換來無盡的傷亡與無法前進的泥沼時，侵略者的「勝利」究竟意味著什麼？'
@@ -505,6 +509,7 @@ export const storyTreeData = {
       {
         text: '【黑夜弄潮・破浪運糧】利用對暗礁海流的精準記憶，駕舢舨貼著海岸礁岩陰影破浪出航，成功運回救命藥品與稻米！',
         targetNodeId: 'basay_act5_epilogue',
+        requires: { resources: 85, trust: 70 },
         statEffects: { morale: +20, resources: +25, trust: +25, historyFidelity: +25 },
         historicalFeedback: '【海上傳奇】法艦探照燈根本照不到礁石死角，你成功帶回了滿載的藥品與米糧，拯救了全島！',
         reflectionPrompt: '巴賽族優異的海洋航海知識在現代社會如何被重新認識與傳承？'
