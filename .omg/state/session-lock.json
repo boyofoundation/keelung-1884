@@ -1,0 +1,9 @@
+{
+  "sessionId": "013aaa33-8654-4dec-b4e8-a2137c6f41da",
+  "holder": "oma-goal-orchestrator",
+  "acquiredAt": "2026-08-14T08:36:50+08:00",
+  "mode": "goal",
+  "maxCycles": 5,
+  "currentCycle": 1,
+  "approvalPosture": "auto"
+}

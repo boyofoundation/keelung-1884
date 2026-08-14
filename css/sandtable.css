@@ -1,0 +1,343 @@
+/* css/sandtable.css - 1884 基隆軍事沙盤與 3D WebGL 戰場導覽樣式 */
+
+.sandtable-view-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* 頂部功能工具列：2D/3D 切換與 3D 導覽控制 */
+.sandtable-top-toolbar {
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.mode-switch-group {
+  display: flex;
+  background: var(--color-parchment-card);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-parchment-border);
+  gap: 4px;
+}
+
+.btn-mode-toggle {
+  background: transparent;
+  border: none;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  color: var(--color-ink-secondary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-mode-toggle:hover {
+  color: var(--color-qing-vermilion);
+}
+
+.btn-mode-toggle.mode-active {
+  background: var(--color-qing-vermilion);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(140, 37, 32, 0.3);
+}
+
+.controls-3d-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-tour {
+  background: linear-gradient(135deg, rgba(200, 157, 92, 0.15), rgba(140, 37, 32, 0.15));
+  border-color: var(--color-gold-accent) !important;
+  font-weight: 700 !important;
+}
+
+.btn-tour-active {
+  background: var(--color-gold-accent) !important;
+  color: #1a1c23 !important;
+  border-color: var(--color-gold-light) !important;
+  animation: pulse-tour 1.8s infinite;
+}
+
+@keyframes pulse-tour {
+  0% { box-shadow: 0 0 0 0 rgba(200, 157, 92, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(200, 157, 92, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(200, 157, 92, 0); }
+}
+
+/* 頂部階段時間軸導航列 */
+.sandtable-timeline-bar {
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.timeline-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.timeline-label {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-qing-vermilion);
+  background: rgba(140, 37, 32, 0.1);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.timeline-sub {
+  font-size: 0.85rem;
+  color: var(--color-ink-muted);
+}
+
+.timeline-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.65rem;
+}
+
+.btn-phase {
+  background: var(--color-parchment-card);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-phase:hover {
+  background: #f0e6d6;
+  border-color: var(--color-gold-accent);
+}
+
+.btn-phase.phase-active {
+  background: #1a1c23;
+  color: #fff;
+  border-color: var(--color-gold-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.phase-badge {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-gold-accent);
+  text-transform: uppercase;
+}
+
+.phase-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.phase-date {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+}
+
+.btn-phase.phase-active .phase-date {
+  color: #a0a6b5;
+}
+
+/* 沙盤主體網格佈局 */
+.sandtable-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.canvas-wrapper {
+  background: #1a1c23;
+  border: 2px solid var(--color-gold-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.sandtable-3d-container {
+  width: 100%;
+  height: 560px;
+  background-color: #0d1117;
+  cursor: grab;
+}
+
+.sandtable-3d-container:active {
+  cursor: grabbing;
+}
+
+#sandtable-canvas {
+  width: 100%;
+  height: 560px;
+  display: block;
+  background-color: #f4ede2;
+}
+
+.canvas-legend {
+  background: rgba(26, 28, 35, 0.95);
+  color: #e5e7eb;
+  padding: 0.55rem 1rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  font-family: var(--font-sans);
+  border-top: 1px solid rgba(200, 157, 92, 0.3);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.dot-qing { background: var(--color-qing-vermilion); }
+.dot-french { background: var(--color-france-navy); border: 1px solid #fff; }
+.dot-contested { background: #d9534f; }
+.hint-text { margin-left: auto; color: var(--color-gold-light); }
+
+/* 右側據點檔案與情勢面板 */
+.sandtable-sidebar {
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sidebar-header {
+  border-bottom: 1px solid var(--color-parchment-border);
+  padding-bottom: 0.75rem;
+}
+
+.poi-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-ink-primary);
+  margin: 0.25rem 0;
+}
+
+.poi-elevation {
+  font-size: 0.82rem;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+}
+
+/* 據點真實歷史照片/油畫 */
+.poi-image-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1.5px solid var(--color-gold-accent);
+  box-shadow: var(--shadow-inner);
+  background: #1a1c23;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.poi-image-box::after {
+  content: "🔍 放大檢視";
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  background: rgba(20, 24, 33, 0.85);
+  color: var(--color-gold-light);
+  font-size: 0.68rem;
+  font-family: var(--font-sans);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  opacity: 0.85;
+}
+
+.poi-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #1a1c23;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.poi-image-box:hover .poi-image {
+  transform: scale(1.03);
+}
+
+.sidebar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.poi-section {
+  background: var(--color-parchment-card);
+  border-left: 3px solid var(--color-gold-accent);
+  padding: 0.65rem 0.85rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.section-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-qing-vermilion);
+  margin-bottom: 0.25rem;
+}
+
+.poi-text {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--color-ink-secondary);
+}
+
+/* 響應式 */
+@media (max-width: 1024px) {
+  .sandtable-layout-grid {
+    grid-template-columns: 1fr;
+  }
+  .sandtable-3d-container, #sandtable-canvas {
+    height: 440px;
+  }
+}

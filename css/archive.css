@@ -1,0 +1,292 @@
+/* css/archive.css - 歷史檔案館與文物解碼器樣式 */
+
+.archive-view-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.archive-filter-bar {
+  background: var(--color-parchment-light);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-filter {
+  background: var(--color-parchment-card);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-full);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-ink-secondary);
+  transition: all var(--transition-fast);
+}
+
+.btn-filter:hover {
+  background: #f0e6d6;
+  border-color: var(--color-gold-accent);
+}
+
+.btn-filter.filter-active {
+  background: var(--color-qing-vermilion);
+  color: #fff;
+  border-color: var(--color-qing-vermilion-dark);
+}
+
+.search-box {
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  background: #fff;
+  border: 1.5px solid var(--color-parchment-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--color-gold-accent);
+  box-shadow: 0 0 0 3px rgba(200, 157, 92, 0.2);
+}
+
+/* 檔案卡片網格 */
+.archive-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.archive-card {
+  background: var(--color-parchment-light);
+  border: 1.5px solid var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+
+.archive-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold-accent);
+}
+
+/* 史料縮圖容器 - 採用 16:9 無裁切 contain 配置 */
+.archive-thumb-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1.5px solid var(--color-gold-accent);
+  margin-bottom: 0.85rem;
+  background: #111318;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.archive-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #111318;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.archive-card:hover .archive-thumb-img {
+  transform: scale(1.03);
+}
+
+.archive-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.archive-badge {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: bold;
+  background: rgba(200, 157, 92, 0.15);
+  color: #8c6d3b;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.archive-date {
+  font-size: 0.78rem;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans);
+}
+
+.archive-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-ink-primary);
+  margin-bottom: 0.35rem;
+  line-height: 1.4;
+}
+
+.archive-author {
+  font-size: 0.8rem;
+  color: var(--color-qing-vermilion);
+  font-weight: 600;
+  margin-bottom: 0.65rem;
+  font-family: var(--font-sans);
+}
+
+.archive-snippet {
+  font-size: 0.88rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.25rem;
+  flex: 1;
+}
+
+.archive-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--color-parchment-border);
+  padding-top: 0.75rem;
+}
+
+.tags-mini {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tag-chip {
+  font-size: 0.72rem;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--color-ink-muted);
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+}
+
+/* 詳情彈窗專屬圖片容器 - 完整高清無裁切 */
+.modal-archive-img-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 2px solid var(--color-gold-accent);
+  margin-bottom: 1.25rem;
+  background: #111318;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.modal-archive-img-box::after {
+  content: "🔍 點擊全螢幕放大檢視";
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  background: rgba(20, 24, 33, 0.85);
+  color: var(--color-gold-light);
+  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-gold-accent);
+}
+
+.modal-archive-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #111318;
+  display: block;
+}
+
+.archive-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  background: var(--color-parchment-card);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  margin-bottom: 1.25rem;
+  font-family: var(--font-sans);
+}
+
+.archive-section {
+  margin-bottom: 1.25rem;
+}
+
+.archive-sub {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-qing-vermilion);
+  margin-bottom: 0.4rem;
+}
+
+.archive-quote-box {
+  background: #fdfaf3;
+  border-left: 3px solid var(--color-gold-accent);
+  padding: 1rem 1.25rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--color-ink-primary);
+}
+
+.archive-analysis-box {
+  background: var(--color-parchment-card);
+  border: 1px solid var(--color-parchment-border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--color-ink-secondary);
+}
+
+.archive-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.no-results-box {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--color-parchment-light);
+  border: 1px dashed var(--color-parchment-border);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
+}

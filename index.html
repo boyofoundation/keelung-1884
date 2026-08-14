@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基隆風雲 1884：西仔反的抉擇 | 清末清法戰爭多視角歷史情境角色扮演與探究學習平台</title>
+  <meta name="description" content="全方位純前端現代歷史教育網頁平台。透過清軍守軍、法軍遠征軍、在地巴賽族原住民三重大視角，沉浸式體驗 1884 年清法戰爭基隆戰役（西仔反）。包含 1884 軍事沙盤、Web Audio 即時合成聲效、一手史料檔案館與素養研習證書。">
+  <meta name="keywords" content="清法戰爭, 中法戰爭, 西仔反, 基隆戰役, 劉銘傳, 孤拔, 獅球嶺, 二沙灣, 海門天險, 八斗子煤礦, 巴賽族, 歷史教育, 角色扮演">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/sandtable.css">
+  <link rel="stylesheet" href="css/narrative.css">
+  <link rel="stylesheet" href="css/archive.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+  <!-- 全域頂部導航列 (App Header) -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="#" class="app-brand" data-route="home">
+        <span class="brand-icon">⚔️</span>
+        <div>
+          <span class="brand-title">基隆風雲 1884</span>
+          <span class="brand-sub">西仔反歷史情境角色扮演平台</span>
+        </div>
+      </a>
+
+      <nav class="app-nav" aria-label="主要導覽">
+        <a href="#home" class="nav-link nav-link-active" data-route="home">📜 歷史序幕</a>
+        <a href="#faction" class="nav-link" data-route="faction">🎭 視角選擇</a>
+        <a href="#story" class="nav-link" data-route="story">📖 戰場決策</a>
+        <a href="#sandtable" class="nav-link" data-route="sandtable">🗺️ 1884軍事沙盤</a>
+        <a href="#archive" class="nav-link" data-route="archive">🏛️ 史料檔案館</a>
+        <a href="#assessment" class="nav-link" data-route="assessment">🎓 評量與證書</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" id="btn-audio-toggle" title="切換 Web Audio 即時合成音效與雨聲氛圍">
+          🔊 聲音：開
+        </button>
+        <button class="btn btn-sm btn-outline" id="btn-reset-game" title="重新開始歷史探索">
+          🔄 重設
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主視圖容器 (SPA Main Views) -->
+  <main class="app-main">
+    
+    <!-- 視圖 1: 歷史序幕與首頁介紹 (Home) -->
+    <section class="app-view view-active" id="view-home">
+      <div class="hero-prologue-wrapper">
+        <div class="hero-grid">
+          <div class="hero-text-content">
+            <span class="badge-tag">HISTORICAL CONTEXT 1884-1885</span>
+            <h1 class="hero-heading">當巨艦大砲兵臨雨港：<br>1884 西仔反的生死抉擇</h1>
+            <p class="hero-lead">
+              光緒十年（1884年），法國遠東艦隊在孤拔將軍指揮下，以強大的蒸汽戰艦與現代火砲進犯台灣基隆港。這場在台灣民間被稱為<b>「西仔反」</b>的重大戰事，深刻改變了台灣的歷史命運。
+            </p>
+            <ul class="hero-features-list">
+              <li><b>🎭 三重歷史角色扮演：</b> 清軍淮勇鄉勇、法軍海軍陸戰隊、在地巴賽族住民，親歷不同立場的心境轉折。</li>
+              <li><b>🗺️ 1884 軍事戰術沙盤：</b> HTML5 Canvas 即時動態推演二沙灣砲戰、八斗子焦土、獅球嶺地營與月眉山血戰。</li>
+              <li><b>🔊 純原生 Web Audio 引擎：</b> 100% 程式化即時合成基隆冬雨、海浪、艦砲轟鳴、軍號與古典配樂。</li>
+              <li><b>🏛️ 嚴謹一手文獻解碼：</b> 收錄劉銘傳奏折、孤拔將軍戰報、外商陶德日記與出土戰場文物。</li>
+              <li><b>🎓 素養評量與成果證明：</b> 提供多維度歷史同理心反思、戰役挑戰題，一鍵匯出專屬 A4 研習證書。</li>
+            </ul>
+            <div class="hero-cta-group">
+              <button class="btn btn-primary btn-lg" id="btn-hero-start">
+                選擇視角・開始歷史角色扮演 ➔
+              </button>
+              <button class="btn btn-outline btn-lg" id="btn-hero-sandtable">
+                🗺️ 探索 1884 基隆古戰場沙盤
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual-card">
+            <!-- 首頁歷史全景油畫插圖（點擊可放大全螢幕檢視） -->
+            <div class="hero-image-banner-box" id="hero-image-box" title="點擊放大檢視 1884 基隆港海戰全景">
+              <img src="assets/images/hero_keelung_1884.jpg" alt="1884 基隆港海戰與大沙灣砲擊歷史全景" class="hero-image-banner">
+              <div class="hero-image-caption">🖼️ 史實考證：1884年8月5日 法軍孤拔艦隊砲擊基隆大沙灣與二沙灣砲台（點擊放大）</div>
+            </div>
+
+            <h3 class="visual-card-title">⚓ 西仔反歷史關鍵節點</h3>
+            <div class="visual-timeline-mini">
+              <div class="v-item">
+                <span class="v-date">1884.08.05</span>
+                <p>法艦轟炸大沙灣與二沙灣砲台，孫開華提督指揮反擊。</p>
+              </div>
+              <div class="v-item">
+                <span class="v-date">1884.10.04</span>
+                <p>法軍登陸，劉銘傳執行「焦土政策」炸毀八斗子煤礦，清軍退守獅球嶺。</p>
+              </div>
+              <div class="v-item">
+                <span class="v-date">1884.11-12</span>
+                <p>基隆連綿冬雨，清軍依託「地營」散兵游擊，法軍爆發嚴重疫病。</p>
+              </div>
+              <div class="v-item">
+                <span class="v-date">1885.03.07</span>
+                <p>月眉山血戰，清軍有序撤過基隆河建立暖暖防線，鎖死法軍。</p>
+              </div>
+              <div class="v-item">
+                <span class="v-date">1885.06.21</span>
+                <p>孤拔病死澎湖，法軍全數撤離基隆，清廷隨後宣布台灣建省。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 視圖 2: 角色與視角選擇 (Faction Selection) -->
+    <section class="app-view" id="view-faction">
+      <!-- 由 js/modules/FactionModule.js 動態渲染 -->
+    </section>
+
+    <!-- 視圖 3: 互動對話與戰場抉擇 (Narrative Stage) -->
+    <section class="app-view" id="view-story">
+      <!-- 由 js/modules/NarrativeModule.js 動態渲染 -->
+    </section>
+
+    <!-- 視圖 4: 1884 基隆軍事沙盤 (Sandtable Map) -->
+    <section class="app-view" id="view-sandtable">
+      <!-- 由 js/modules/SandtableModule.js 動態渲染 -->
+    </section>
+
+    <!-- 視圖 5: 歷史檔案館與文物解碼 (Archive Gallery) -->
+    <section class="app-view" id="view-archive">
+      <!-- 由 js/modules/ArchiveModule.js 動態渲染 -->
+    </section>
+
+    <!-- 視圖 6: 素養評量、反思札記與證書 (Assessment & Report) -->
+    <section class="app-view" id="view-assessment">
+      <!-- 由 js/modules/AssessmentModule.js 動態渲染 -->
+    </section>
+
+  </main>
+
+  <!-- 全域史料名畫高清全螢幕檢視器 (Global Image Lightbox) -->
+  <div class="lightbox-modal" id="global-lightbox" aria-hidden="true">
+    <div class="lightbox-content">
+      <button class="lightbox-close-btn" id="btn-close-lightbox" title="關閉放大檢視">✕</button>
+      <img src="" alt="歷史名畫全貌" id="lightbox-img" class="lightbox-img">
+      <div class="lightbox-caption" id="lightbox-caption">歷史考證插圖</div>
+    </div>
+  </div>
+
+  <!-- 全域頁尾 (App Footer) -->
+  <footer class="app-footer">
+    <div class="footer-content">
+      <p><b>《基隆風雲 1884：西仔反的抉擇》</b> — 清末清法戰爭多視角歷史情境角色扮演與探究學習專案</p>
+      <p>純前端原生架構（HTML5 Canvas / Web Audio API / LocalStorage） | 零外部 CDN 依賴・支援 100% 離線運行與 A4 成果列印</p>
+    </div>
+  </footer>
+
+  <!-- 應用程式主腳本 (ES Modules) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
